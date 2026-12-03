@@ -76,8 +76,8 @@
                ;beautify whitespace
                ; TODO for some reason this crashes fennel
                ;:listchars "tab:>-,trail:\\\\u22C5,extends:\\\\u2192,preceeds:\\\\u2190"
-               ;transparent floating windows
-               :winblend 10
+               ; Keep buffer text from showing through floating windows in Rex.
+               :winblend (if (= vim.env.TERM_PROGRAM :rex) 0 10)
                ; spell checking in comments. Depends on treesitter @spell capture. See https://www.reddit.com/r/neovim/comments/125whev/dumb_question_how_to_spell_check_only_comments/ for more info on how this works.
                ; :spell true
                ; tabs
