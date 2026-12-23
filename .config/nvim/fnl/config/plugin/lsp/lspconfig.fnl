@@ -154,19 +154,11 @@
                                       {:buffer bufnr})
                       (vim.keymap.set :n :<leader>rn vim.lsp.buf.rename
                                       {:buffer bufnr})
-                      (vim.keymap.set :n :<leader>lf vim.lsp.buf.format
-                                      {:buffer bufnr})
                       (vim.keymap.set :n :<leader>ca vim.lsp.buf.code_action
                                       {:buffer bufnr})
                       ;; picker support
                       (vim.keymap.set :n :<leader>lr picker.references
                                       {:buffer bufnr}))))})
-
-(fn lsp-format [_bufnr]
-  (vim.lsp.buf.format {:filter (fn [client]
-                                 (or (= client.name :efm)
-                                     (= client.name :efm_prettier)
-                                     (= client.name :efm_oxfmt)))}))
 
 (fn open-lsp-log [opts]
   (let [path (vim.lsp.log.get_filename)
@@ -383,8 +375,6 @@
                                      :nargs "?"
                                      :complete complete-definition-debug
                                      :force true})
-  (vim.keymap.set :n :<leader>lf #(lsp-format 0))
-  (vim.keymap.set :v :<leader>lf #(lsp-format 0))
   ;; replace neovim's built-in VimLeavePre handler. the built-in one sends
   ;; shutdown → SIGTERM, but eslint ignores SIGTERM and hangs the exit.
   ;; ours does: graceful shutdown → wait → SIGKILL.

@@ -44,18 +44,18 @@
                    :xml
                    :yaml])
 
+(fn run-parser-command [operation]
+  (if (= 0 (vim.fn.executable :tree-sitter))
+      (error "Tree-sitter CLI is missing from PATH. Install it with `brew install tree-sitter-cli`, then retry. See :checkhealth nvim-treesitter.")
+      (let [task (operation ts-parsers {:summary true})]
+        (task:wait 300000))))
+
 (vim.api.nvim_create_user_command :JamisonTSUpdate
-                                  (fn []
-                                    (let [task (treesitter.update ts-parsers
-                                                                  {:summary true})]
-                                      (task:wait 300000)))
+                                  #(run-parser-command treesitter.update)
                                   {})
 
 (vim.api.nvim_create_user_command :JamisonTSInstall
-                                  (fn []
-                                    (let [task (treesitter.install ts-parsers
-                                                                   {:summary true})]
-                                      (task:wait 300000)))
+                                  #(run-parser-command treesitter.install)
                                   {})
 
 (fn ts-highlight-active? [buf]

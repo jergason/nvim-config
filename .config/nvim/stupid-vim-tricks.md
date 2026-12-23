@@ -189,14 +189,13 @@ Unclear to me how to see and interact w/ all the LSP stuff. How do I see errors?
 
 ## nfnl
 
-If you bork stuff and need to recompile everything, use this:
+If you bork stuff and need to recompile everything, run this from the repo root:
 
 ```bash
-cd .config/nvim
-nvim --headless "+lua require('nfnl.api')['compile-all-files']('.')" "+qa"
+nvim -l .config/nvim/compile.lua
 ```
 
-Or inside vim: `:NfnlCompileAllFiles .`
+Or run `:NfnlCompileAllFiles .config/nvim` from a Fennel buffer with the repo root as your working directory.
 
 ## TODO
 

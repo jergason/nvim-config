@@ -7,27 +7,27 @@
 (local lspconfig-util (require :lspconfig.util))
 (local lspconfig-setup (require :config.plugin.lsp.lspconfig))
 
-; efm is used for formatting on save
-; sometimes it doesn't work and i don't know why ;_;
-; https://github.com/creativenull/efmls-configs-nvim/tree/main?tab=readme-ov-file#format-on-save
-(local formatting-group-name :LspFormatting)
-
 (fn formatter-client? [client]
   (or (= client.name :efm)
       (= client.name :efm_prettier)
       (= client.name :efm_oxfmt)))
 
-(fn make-format-augroup []
-  (vim.api.nvim_create_augroup formatting-group-name {}))
+(fn lsp-format [bufnr]
+  (vim.lsp.buf.format {: bufnr :filter formatter-client?}))
 
-(fn lsp-format []
-  (vim.lsp.buf.format {:filter formatter-client?}))
+(fn format-on-save [args]
+  (let [clients (vim.lsp.get_clients {:bufnr args.buf
+                                      :method :textDocument/formatting})]
+    (when (: (vim.iter clients) :any formatter-client?)
+      (lsp-format args.buf))))
 
-(fn create-formatting-autocmd []
-  (vim.api.nvim_clear_autocmds {:group formatting-group-name})
+(fn setup-formatting []
+  (vim.keymap.set [:n :v] :<leader>lf #(lsp-format 0)
+                  {:desc "Format with EFM"})
   (vim.api.nvim_create_autocmd :BufWritePre
-                               {:group formatting-group-name
-                                :callback #(lsp-format)}))
+                               {:group (vim.api.nvim_create_augroup :LspFormatting
+                                                                    {:clear true})
+                                :callback format-on-save}))
 
 (local oxfmt
   {:formatCommand (string.format "%s --stdin-filepath '${INPUT}'"
@@ -137,8 +137,7 @@
   (if (not is-loaded)
       (do
         (_setup)
-        (make-format-augroup)
-        (create-formatting-autocmd)
+        (setup-formatting)
         (set is-loaded true))))
 
 {: setup}
